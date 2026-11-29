@@ -78,7 +78,7 @@ export function TrainingAutoEnd() {
       try {
         if (onlineManager.isOnline()) {
           // Make sure nothing was logged since, e.g. on another device
-          const fresh = await queryClient.fetchQuery({
+          const fresh = await queryClient.query({
             queryKey: QUERY_KEYS.training(String(training.id)),
             queryFn: () => trainingLogsApi.getById(training.id),
             staleTime: 0,

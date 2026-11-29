@@ -5,7 +5,7 @@ import Svg, { Line, Path, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '@/hooks/useTheme';
 import { useTabSwipeLock } from '@/hooks/useTabSwipeLock';
 import { haptics } from '@/utils/haptics';
-import { CHART_FONT, compactTick, linearScale, niceTicks, scrubGesture } from './scale';
+import { CHART_FONT, compactTick, linearScale, niceTicks, useScrubGesture } from './scale';
 
 export interface Bar {
   label: string;
@@ -55,6 +55,7 @@ export function BarChart({ bars, formatValue, height = 150, defaultIndex, labelE
     if (index !== selected) haptics.select();
     setSelected(index);
   };
+  const scrub = useScrubGesture(selectAt, () => { setSelected(null); unlock(); });
 
   return (
     <View>
@@ -71,7 +72,7 @@ export function BarChart({ bars, formatValue, height = 150, defaultIndex, labelE
         )}
       </View>
 
-      <GestureDetector gesture={scrubGesture(selectAt, () => { setSelected(null); unlock(); })}>
+      <GestureDetector gesture={scrub}>
         <View onLayout={onLayout} style={{ height }} {...lockProps}>
           {width > 0 && (
             <Svg width={width} height={height} pointerEvents="none">

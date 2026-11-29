@@ -56,7 +56,7 @@ export function ConfirmDialogHost() {
           <BlurView
             intensity={isLight ? 40 : 30}
             tint={isLight ? 'light' : 'dark'}
-            experimentalBlurMethod="dimezisBlurView"
+            blurMethod="dimezisBlurView"
             style={{ flex: 1 }}
           >
             <View style={{ flex: 1, backgroundColor: isLight ? 'rgba(0,0,0,0.15)' : 'rgba(0,0,0,0.5)' }} />

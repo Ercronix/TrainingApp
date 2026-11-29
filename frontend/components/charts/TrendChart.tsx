@@ -5,7 +5,7 @@ import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '@/hooks/useTheme';
 import { useTabSwipeLock } from '@/hooks/useTabSwipeLock';
 import { haptics } from '@/utils/haptics';
-import { CHART_FONT, compactTick, linearScale, niceTicks, scrubGesture } from './scale';
+import { CHART_FONT, compactTick, linearScale, niceTicks, useScrubGesture } from './scale';
 
 export interface TrendPoint {
   x: number;
@@ -59,6 +59,7 @@ export function TrendChart({ points, projection = [], formatValue, formatX, desc
     if (nearest !== selected) haptics.select();
     setSelected(nearest);
   };
+  const scrub = useScrubGesture(selectNearest, () => { setSelected(null); unlock(); });
 
   return (
     <View>
@@ -78,7 +79,7 @@ export function TrendChart({ points, projection = [], formatValue, formatX, desc
         )}
       </View>
 
-      <GestureDetector gesture={scrubGesture(selectNearest, () => { setSelected(null); unlock(); })}>
+      <GestureDetector gesture={scrub}>
         <View onLayout={onLayout} style={{ height }} {...lockProps}>
           {width > 0 && (
             <Svg width={width} height={height} pointerEvents="none">

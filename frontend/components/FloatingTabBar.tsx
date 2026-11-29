@@ -83,7 +83,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, pos
       <BlurView
         intensity={isLight ? 60 : 40}
         tint={isLight ? 'light' : 'dark'}
-        experimentalBlurMethod="dimezisBlurView"
+        blurMethod="dimezisBlurView"
         style={StyleSheet.absoluteFill}
       >
         <View style={[StyleSheet.absoluteFill, { backgroundColor: c.surface, opacity: c.glass ? Math.min(1, glassOpacity + 0.15) : isLight ? 0.55 : 0.45 }]} />
