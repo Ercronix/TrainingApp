@@ -1,5 +1,6 @@
 package de.mornhinweg.trainingbackend.dto.training;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.math.BigDecimal;
 import java.util.List;
@@ -24,7 +25,7 @@ public class ExerciseLogResponse {
   private List<SetLogResponse> sets;
   private Boolean completed;
   private String notes;
-  private String repUnit;
+  @Schema(allowableValues = {"reps", "seconds"}) private String repUnit;
   private String equipment;
   // Of the library entry: the weight a suggested next target adds (null for the client's default)
   private BigDecimal weightIncrement;

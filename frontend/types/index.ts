@@ -231,6 +231,9 @@ export interface UpdateLibraryExerciseRequest {
   weightIncrement?: number;
 }
 
+// Whether an exercise counts repetitions or holds for seconds
+export type RepUnit = 'reps' | 'seconds';
+
 export interface CreateExerciseRequest {
   // Either an existing library entry, or a name that is matched against the library
   // (ignoring case) and added to it when new
@@ -243,13 +246,30 @@ export interface CreateExerciseRequest {
   reps?: number | null;
   // The top of the rep range; null or 0 for a fixed rep count (on update null leaves it, 0 clears it)
   repsMax?: number | null;
-  repUnit?: string;
+  repUnit?: RepUnit;
   plannedWeight?: number | null;
   equipment?: string;
   // Replaces the library entry's muscles when sent
   muscles?: MuscleTarget[];
   // Links a catalog exercise for its drawing
   catalogExerciseId?: number;
+}
+
+// Null fields are left unchanged. Name, description, video and rep unit edit the linked library
+// entry (renaming can link another one), so they apply to every workout using it.
+export interface UpdateExerciseRequest {
+  libraryExerciseId?: number;
+  name?: string;
+  description?: string | null;
+  videoUrl?: string | null;
+  videoId?: string | null;
+  sets?: number | null;
+  reps?: number | null;
+  // The top of the rep range; 0 makes the rep count fixed again
+  repsMax?: number | null;
+  repUnit?: RepUnit;
+  plannedWeight?: number | null;
+  orderIndex?: number;
 }
 
 export interface ExerciseProgressEntry {

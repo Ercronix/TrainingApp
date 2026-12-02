@@ -5,6 +5,7 @@ import { QUERY_KEYS } from '@/constants/queryKeys';
 import { alert } from '@/utils/confirm';
 import { getErrorMessage } from '@/utils/errorHandler';
 import { repRangeError, repsMaxOf } from '@/utils/plan';
+import type { RepUnit } from '@/types';
 
 export interface EditExerciseForm {
   name: string;
@@ -20,7 +21,7 @@ export function useEditExercise(workoutId: string, exerciseId: string) {
   const router = useRouter();
 
   const mutation = useMutation({
-    mutationFn: ({ form, repUnit }: { form: EditExerciseForm; repUnit?: string }) =>
+    mutationFn: ({ form, repUnit }: { form: EditExerciseForm; repUnit?: RepUnit }) =>
       exercisesApi.update(Number(workoutId), Number(exerciseId), {
         name: form.name.trim(),
         sets: form.sets ? parseInt(form.sets) : null,
@@ -41,7 +42,7 @@ export function useEditExercise(workoutId: string, exerciseId: string) {
     },
   });
 
-  const save = (form: EditExerciseForm, repUnit?: string) => {
+  const save = (form: EditExerciseForm, repUnit?: RepUnit) => {
     if (!form.name.trim()) {
       alert('Error', 'Please enter an exercise name');
       return;

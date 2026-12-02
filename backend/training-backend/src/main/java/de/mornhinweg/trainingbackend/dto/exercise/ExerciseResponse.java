@@ -1,5 +1,6 @@
 package de.mornhinweg.trainingbackend.dto.exercise;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,7 +18,7 @@ public class ExerciseResponse {
   private Integer reps;
   // Top of the rep range (reps is its bottom); null for a fixed rep count
   private Integer repsMax;
-  private String repUnit;
+  @Schema(allowableValues = {"reps", "seconds"}) private String repUnit;
   private BigDecimal plannedWeight;
   private BigDecimal lastUsedWeight;
   private LocalDateTime lastTrainedAt;

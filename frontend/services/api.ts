@@ -1,6 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { storage } from "./storage";
-import { LoginRequest, RegisterRequest, AuthResponse, TrainingSplit, UpdateSplitRequest, Workout, Exercise, TrainingLog, TrainingReview, ExerciseLog, CreateExerciseRequest, UpdateExerciseLogRequest, ExerciseProgress, LibraryExercise, UpdateLibraryExerciseRequest, DashboardStats, CatalogExercise, MuscleTarget, StretchRoutine, StretchItem, StretchItemRequest, StretchReminder, StretchReminderRequest, BodyWeightEntry, BodyWeightRequest } from "@/types";
+import { LoginRequest, RegisterRequest, AuthResponse, TrainingSplit, UpdateSplitRequest, Workout, Exercise, TrainingLog, TrainingReview, ExerciseLog, CreateExerciseRequest, UpdateExerciseRequest, UpdateExerciseLogRequest, ExerciseProgress, LibraryExercise, UpdateLibraryExerciseRequest, DashboardStats, CatalogExercise, MuscleTarget, StretchRoutine, StretchItem, StretchItemRequest, StretchReminder, StretchReminderRequest, BodyWeightEntry, BodyWeightRequest } from "@/types";
 import { Platform } from "react-native";
 import { useAuthStore } from "@/store/authStore";
 // api.ts
@@ -243,7 +243,7 @@ export const exercisesApi = {
   update: async (
     workoutId: number,
     exerciseId: number,
-    data: Partial<CreateExerciseRequest> & { orderIndex?: number },
+    data: UpdateExerciseRequest,
   ): Promise<Exercise> => {
     const response = await api.put(
       `/workouts/${workoutId}/exercises/${exerciseId}`,
