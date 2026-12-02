@@ -1,5 +1,7 @@
 package de.mornhinweg.trainingbackend.dto.library;
 
+import jakarta.validation.constraints.Pattern;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -15,7 +17,7 @@ public class UpdateLibraryExerciseRequest {
   private String description;
   private String videoUrl;
   private String videoId;
-  private String repUnit;
+  @Schema(allowableValues = {"reps", "seconds"}) @Pattern(regexp = "reps|seconds") private String repUnit;
   // Catalog vocabulary (barbell, dumbbell, ...); null leaves it unchanged, an empty string clears it
   @Size(max = 30) private String equipment;
   // Replaces the entry's muscles when present; an empty list clears them

@@ -1,5 +1,7 @@
 package de.mornhinweg.trainingbackend.dto.exercise;
 
+import jakarta.validation.constraints.Pattern;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -18,7 +20,7 @@ public class UpdateExerciseRequest {
   private Integer reps;
   // The top of the rep range; null leaves it unchanged, 0 makes the rep count fixed again
   @Min(0) private Integer repsMax;
-  private String repUnit;
+  @Schema(allowableValues = {"reps", "seconds"}) @Pattern(regexp = "reps|seconds") private String repUnit;
   private BigDecimal plannedWeight;
   private Integer orderIndex;
 }

@@ -1,5 +1,6 @@
 package de.mornhinweg.trainingbackend.dto.stretch;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import de.mornhinweg.trainingbackend.model.StretchItem;
 import lombok.*;
 
@@ -7,7 +8,7 @@ import lombok.*;
 public class StretchItemResponse {
   private Long id;
   private String name;
-  private String kind;
+  @Schema(allowableValues = {"hold", "reps"}) private String kind;
   private Integer amount;
   private Boolean perSide;
   private String note;

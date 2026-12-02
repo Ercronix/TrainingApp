@@ -1,5 +1,6 @@
 package de.mornhinweg.trainingbackend.dto.library;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -12,7 +13,7 @@ public class LibraryExerciseResponse {
   private String description;
   private String videoUrl;
   private String videoId;
-  private String repUnit;
+  @Schema(allowableValues = {"reps", "seconds"}) private String repUnit;
   private String equipment;
   private Long catalogExerciseId;
   // Kg the suggested next target adds; null for the client's default (2.5 kg)

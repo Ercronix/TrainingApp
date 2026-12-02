@@ -1,0 +1,3184 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "REST API of TrainingApp, a fitness tracker for training splits, workout sessions, progress stats and a daily stretching routine. Get an access token from `POST /api/auth/login` (or `/register`) and use it with \"Authorize\". Access tokens are short-lived; `POST /api/auth/refresh` exchanges the single-use refresh token for new ones.",
+    "title" : "TrainingApp API",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "tags" : [ {
+    "description" : "The training days of a split",
+    "name" : "Workouts"
+  }, {
+    "description" : "Register, log in, refresh and revoke tokens, and the current user",
+    "name" : "Auth"
+  }, {
+    "description" : "Daily body weight log, one entry per day",
+    "name" : "Body weight"
+  }, {
+    "description" : "A workout's planned exercises (sets, reps, weight) in order",
+    "name" : "Workout exercises"
+  }, {
+    "description" : "Workout sessions: start one from a workout, log sets, complete it, and the history",
+    "name" : "Training logs"
+  }, {
+    "description" : "Dashboard statistics over completed sessions",
+    "name" : "Stats"
+  }, {
+    "description" : "Change the signed-in user's username, email or password, or delete the account",
+    "name" : "Account"
+  }, {
+    "description" : "The user's exercise library (name, notes, video, muscles), shared across workouts",
+    "name" : "Library"
+  }, {
+    "description" : "Daily stretching routine, check-in days and the ntfy reminder",
+    "name" : "Stretch"
+  }, {
+    "description" : "Global, read-only exercise catalog with muscles and line drawings",
+    "name" : "Exercise catalog"
+  }, {
+    "description" : "Training splits; one per user is active and tracks the current block and an optional mesocycle",
+    "name" : "Splits"
+  } ],
+  "paths" : {
+    "/api/account" : {
+      "delete" : {
+        "operationId" : "deleteAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Account" ]
+      },
+      "put" : {
+        "description" : "Needs the current password.",
+        "operationId" : "updateAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change username and email",
+        "tags" : [ "Account" ]
+      }
+    },
+    "/api/account/password" : {
+      "put" : {
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Account" ]
+      }
+    },
+    "/api/auth/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/auth/logout" : {
+      "post" : {
+        "operationId" : "logout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Revoke a refresh token",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/auth/me" : {
+      "get" : {
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/auth/refresh" : {
+      "post" : {
+        "description" : "Refresh tokens are single use: each call returns a new one and revokes the old.",
+        "operationId" : "refresh",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Exchange a refresh token for new tokens",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/auth/register" : {
+      "post" : {
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/body-weight" : {
+      "get" : {
+        "description" : "`from` and `to` (yyyy-MM-dd, inclusive) optionally limit the range.",
+        "operationId" : "getEntries",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BodyWeightResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Body weight entries, ascending by date",
+        "tags" : [ "Body weight" ]
+      }
+    },
+    "/api/body-weight/{date}" : {
+      "delete" : {
+        "description" : "Succeeds also when there is none.",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete the entry for a day",
+        "tags" : [ "Body weight" ]
+      },
+      "put" : {
+        "description" : "`date` is the client's local date (yyyy-MM-dd); weight is in kg.",
+        "operationId" : "upsert",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BodyWeightRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BodyWeightResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Log the weight for a day, replacing that day's entry",
+        "tags" : [ "Body weight" ]
+      }
+    },
+    "/api/exercise-catalog" : {
+      "get" : {
+        "operationId" : "getCatalog",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CatalogExerciseResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The whole catalog, for searching offline",
+        "tags" : [ "Exercise catalog" ]
+      }
+    },
+    "/api/exercise-catalog/{id}/illustrations/{index}" : {
+      "get" : {
+        "description" : "`index` 0 is the start pose, 1 the end pose. Everkinetic, CC BY-SA 4.0.",
+        "operationId" : "getIllustration",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "path",
+          "name" : "index",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Line drawing of an exercise as SVG",
+        "tags" : [ "Exercise catalog" ]
+      }
+    },
+    "/api/exercises/{exerciseId}/progress" : {
+      "get" : {
+        "description" : "Aggregated over every session of the exercise's library entry.",
+        "operationId" : "getProgress_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "exerciseId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseProgressResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Progress history of a workout exercise",
+        "tags" : [ "Workout exercises" ]
+      }
+    },
+    "/api/library-exercises" : {
+      "get" : {
+        "operationId" : "getLibrary",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LibraryExerciseResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Library" ]
+      },
+      "post" : {
+        "operationId" : "createLibraryExercise",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateLibraryExerciseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryExerciseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Library" ]
+      }
+    },
+    "/api/library-exercises/{id}" : {
+      "delete" : {
+        "operationId" : "deleteLibraryExercise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Library" ]
+      },
+      "put" : {
+        "operationId" : "updateLibraryExercise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateLibraryExerciseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LibraryExerciseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Library" ]
+      }
+    },
+    "/api/library-exercises/{id}/progress" : {
+      "get" : {
+        "operationId" : "getProgress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseProgressResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Progress history of a library entry across all workouts",
+        "tags" : [ "Library" ]
+      }
+    },
+    "/api/splits" : {
+      "get" : {
+        "operationId" : "getAllSplits",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SplitResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Splits" ]
+      },
+      "post" : {
+        "operationId" : "createSplit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSplitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SplitResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Splits" ]
+      }
+    },
+    "/api/splits/active" : {
+      "get" : {
+        "operationId" : "getActiveSplit",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SplitResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Splits" ]
+      }
+    },
+    "/api/splits/{id}" : {
+      "delete" : {
+        "operationId" : "deleteSplit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Splits" ]
+      },
+      "put" : {
+        "operationId" : "updateSplit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSplitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SplitResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Splits" ]
+      }
+    },
+    "/api/splits/{id}/activate" : {
+      "put" : {
+        "operationId" : "activateSplit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SplitResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Splits" ]
+      }
+    },
+    "/api/splits/{id}/mesocycle/restart" : {
+      "post" : {
+        "description" : "`startDate` (the client's local date, yyyy-MM-dd) becomes the first day of week 1; the server's date when omitted.",
+        "operationId" : "restartMesocycle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RestartMesocycleRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SplitResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Restart the split's mesocycle",
+        "tags" : [ "Splits" ]
+      }
+    },
+    "/api/stats" : {
+      "get" : {
+        "description" : "Sessions, volume and duration over the last 7, 30 and 365 days, streaks and the last session. `tz` is an IANA time zone (e.g. Europe/Berlin) for day boundaries; the server's zone when omitted.",
+        "operationId" : "getStats",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "tz",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dashboard statistics",
+        "tags" : [ "Stats" ]
+      }
+    },
+    "/api/stretch/check-ins" : {
+      "get" : {
+        "operationId" : "getCheckIns",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string",
+                    "format" : "date"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Days the user stretched, ascending",
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/stretch/check-ins/{day}" : {
+      "delete" : {
+        "operationId" : "undoCheckIn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "day",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      },
+      "put" : {
+        "description" : "`day` is the client's local date (yyyy-MM-dd).",
+        "operationId" : "checkIn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "day",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mark a day as stretched",
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/stretch/items" : {
+      "post" : {
+        "operationId" : "addItem",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StretchItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StretchItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/stretch/items/reorder" : {
+      "patch" : {
+        "operationId" : "reorderItems",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReorderStretchItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/stretch/items/{id}" : {
+      "delete" : {
+        "operationId" : "deleteItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      },
+      "put" : {
+        "operationId" : "updateItem",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StretchItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StretchItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/stretch/reminder" : {
+      "get" : {
+        "operationId" : "getReminder",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StretchReminderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      },
+      "put" : {
+        "operationId" : "updateReminder",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateStretchReminderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StretchReminderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/stretch/reminder/done/{token}" : {
+      "post" : {
+        "description" : "Public: the secret token in the path, sent in the notification, identifies the user.",
+        "operationId" : "checkInFromNotification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Check in from the reminder's \"Done\" button",
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/stretch/reminder/test" : {
+      "post" : {
+        "operationId" : "sendTestReminder",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send a test reminder notification now",
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/stretch/routine" : {
+      "get" : {
+        "operationId" : "getRoutine",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StretchRoutineResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      },
+      "put" : {
+        "operationId" : "updateRoutine",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateStretchRoutineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StretchRoutineResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Stretch" ]
+      }
+    },
+    "/api/training-logs" : {
+      "get" : {
+        "operationId" : "getAllTrainings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TrainingLogResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/training-logs/active" : {
+      "get" : {
+        "operationId" : "getActiveTrainings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TrainingLogResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Sessions that are not completed yet, newest first",
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/training-logs/exercise-logs/{exerciseLogId}" : {
+      "delete" : {
+        "operationId" : "deleteExerciseLog",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "exerciseLogId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Training logs" ]
+      },
+      "put" : {
+        "operationId" : "updateExerciseLog",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "exerciseLogId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateExerciseLogRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseLogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/training-logs/exercise-logs/{exerciseLogId}/replace" : {
+      "put" : {
+        "operationId" : "replaceExerciseLog",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "exerciseLogId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReplaceExerciseLogRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseLogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Swap a running session's exercise for another, for this session only",
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/training-logs/start" : {
+      "post" : {
+        "operationId" : "startTraining",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartTrainingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrainingLogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start a session from a workout",
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/training-logs/{id}" : {
+      "delete" : {
+        "operationId" : "deleteTraining",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Training logs" ]
+      },
+      "get" : {
+        "operationId" : "getTraining",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrainingLogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/training-logs/{id}/complete" : {
+      "put" : {
+        "operationId" : "completeTraining",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompleteTrainingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrainingLogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/training-logs/{id}/review" : {
+      "put" : {
+        "operationId" : "updateReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTrainingReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrainingLogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Set a session's 1-5 ratings (feel, energy, sleep) and note, replacing them; null clears one",
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/training-logs/{trainingLogId}/exercise-logs" : {
+      "post" : {
+        "operationId" : "addExerciseLog",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "trainingLogId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddExerciseLogRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseLogResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Training logs" ]
+      }
+    },
+    "/api/workouts/split/{splitId}" : {
+      "get" : {
+        "operationId" : "getWorkoutsBySplit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "splitId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WorkoutResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workouts" ]
+      },
+      "post" : {
+        "operationId" : "createWorkout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "splitId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateWorkoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workouts" ]
+      }
+    },
+    "/api/workouts/{id}" : {
+      "delete" : {
+        "operationId" : "deleteWorkout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workouts" ]
+      },
+      "get" : {
+        "operationId" : "getWorkout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workouts" ]
+      },
+      "put" : {
+        "operationId" : "updateWorkout",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateWorkoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workouts" ]
+      }
+    },
+    "/api/workouts/{workoutId}/exercises" : {
+      "get" : {
+        "operationId" : "getExercises",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExerciseResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workout exercises" ]
+      },
+      "post" : {
+        "operationId" : "createExercise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateExerciseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workout exercises" ]
+      }
+    },
+    "/api/workouts/{workoutId}/exercises/reorder" : {
+      "patch" : {
+        "operationId" : "reorderExercises",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReorderExercisesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workout exercises" ]
+      }
+    },
+    "/api/workouts/{workoutId}/exercises/{exerciseId}" : {
+      "delete" : {
+        "operationId" : "deleteExercise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "path",
+          "name" : "exerciseId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workout exercises" ]
+      },
+      "put" : {
+        "operationId" : "updateExercise",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "path",
+          "name" : "exerciseId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateExerciseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Workout exercises" ]
+      }
+    },
+    "/api/workouts/{workoutId}/exercises/{exerciseId}/superset" : {
+      "delete" : {
+        "description" : "Exercises before and after it stay grouped only while two or more remain on a side. Returns the workout's exercises.",
+        "operationId" : "removeFromSuperset",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "path",
+          "name" : "exerciseId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExerciseResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take an exercise out of its superset",
+        "tags" : [ "Workout exercises" ]
+      },
+      "post" : {
+        "description" : "The next exercise joins the exercise's superset (a circuit from three on), or both start one. Returns the workout's exercises, whose groups may have been renumbered.",
+        "operationId" : "supersetWithNext",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "workoutId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "path",
+          "name" : "exerciseId",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExerciseResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Superset an exercise with the next one",
+        "tags" : [ "Workout exercises" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AddExerciseLogRequest" : {
+        "type" : "object",
+        "properties" : {
+          "addToWorkout" : {
+            "type" : "boolean"
+          },
+          "catalogExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "equipment" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "libraryExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MuscleTargetDto"
+            }
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "plannedWeight" : {
+            "type" : "number"
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repsMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "sets" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "addToWorkout" ]
+      },
+      "AuthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        }
+      },
+      "BodyWeightRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "weight" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0,
+            "maximum" : 999.99
+          }
+        },
+        "required" : [ "weight" ]
+      },
+      "BodyWeightResponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "weight" : {
+            "type" : "number"
+          }
+        }
+      },
+      "CatalogExerciseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "equipment" : {
+            "type" : "string"
+          },
+          "hasIllustration" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MuscleTargetDto"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 2147483647,
+            "minLength" : 6
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ]
+      },
+      "CompleteTrainingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "completedSecondsAgo" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 0
+          },
+          "notes" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CreateExerciseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "catalogExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "equipment" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "libraryExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MuscleTargetDto"
+            }
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "plannedWeight" : {
+            "type" : "number"
+          },
+          "repUnit" : {
+            "type" : "string",
+            "enum" : [ "reps", "seconds" ],
+            "pattern" : "reps|seconds"
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repsMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "sets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "videoId" : {
+            "type" : "string"
+          },
+          "videoUrl" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CreateLibraryExerciseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "catalogExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "equipment" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MuscleTargetDto"
+            }
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "repUnit" : {
+            "type" : "string",
+            "enum" : [ "reps", "seconds" ],
+            "pattern" : "reps|seconds"
+          },
+          "videoId" : {
+            "type" : "string"
+          },
+          "videoUrl" : {
+            "type" : "string"
+          },
+          "weightIncrement" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "CreateSplitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 2
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "CreateWorkoutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "Day" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "trained" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "DeleteAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "password" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "password" ]
+      },
+      "ExerciseLogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "bestOneRepMax" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "bestWeight" : {
+            "type" : "number"
+          },
+          "completed" : {
+            "type" : "boolean"
+          },
+          "earlierSetLogs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SetLogResponse"
+            }
+          },
+          "equipment" : {
+            "type" : "string"
+          },
+          "exerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "exerciseName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "libraryExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "plannedReps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "plannedRepsMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "plannedSets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "plannedWeight" : {
+            "type" : "number"
+          },
+          "previousReps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "previousSetLogs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SetLogResponse"
+            }
+          },
+          "previousSets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "previousWeight" : {
+            "type" : "number"
+          },
+          "repUnit" : {
+            "type" : "string",
+            "enum" : [ "reps", "seconds" ]
+          },
+          "repsCompleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SetLogResponse"
+            }
+          },
+          "setsCompleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "supersetGroup" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weightIncrement" : {
+            "type" : "number"
+          },
+          "weightUsed" : {
+            "type" : "number"
+          },
+          "workoutId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "workoutName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ExerciseOrderItem" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ExerciseProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProgressEntry"
+            }
+          },
+          "exerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "exerciseName" : {
+            "type" : "string"
+          },
+          "libraryExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ExerciseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lastTrainedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastUsedWeight" : {
+            "type" : "number"
+          },
+          "libraryExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "plannedWeight" : {
+            "type" : "number"
+          },
+          "repUnit" : {
+            "type" : "string",
+            "enum" : [ "reps", "seconds" ]
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repsMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "supersetGroup" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "videoId" : {
+            "type" : "string"
+          },
+          "videoUrl" : {
+            "type" : "string"
+          },
+          "workoutId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "ItemOrder" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "LastSession" : {
+        "type" : "object",
+        "properties" : {
+          "exerciseCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "splitName" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "workoutName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LibraryExerciseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "catalogExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "equipment" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lastTrainedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MuscleTargetDto"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "repUnit" : {
+            "type" : "string",
+            "enum" : [ "reps", "seconds" ]
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "videoId" : {
+            "type" : "string"
+          },
+          "videoUrl" : {
+            "type" : "string"
+          },
+          "weightIncrement" : {
+            "type" : "number"
+          },
+          "workoutCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "password" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "username" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "password", "username" ]
+      },
+      "MuscleTargetDto" : {
+        "type" : "object",
+        "properties" : {
+          "muscle" : {
+            "type" : "string",
+            "enum" : [ "ABDOMINALS", "ABDUCTORS", "ADDUCTORS", "BICEPS", "CALVES", "CHEST", "FOREARMS", "FRONT_DELTS", "GLUTES", "HAMSTRINGS", "LATS", "LOWER_BACK", "MIDDLE_BACK", "NECK", "QUADRICEPS", "REAR_DELTS", "SIDE_DELTS", "TRAPS", "TRICEPS" ]
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "PRIMARY", "SECONDARY" ]
+          }
+        },
+        "required" : [ "muscle", "role" ]
+      },
+      "ProgressEntry" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deload" : {
+            "type" : "boolean"
+          },
+          "repsCompleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SetLogResponse"
+            }
+          },
+          "setsCompleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trainingLogId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "weightUsed" : {
+            "type" : "number"
+          },
+          "workoutName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RangeValues" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "week" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "RefreshTokenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "refreshToken" ]
+      },
+      "RegisterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "minLength" : 1
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 2147483647,
+            "minLength" : 6
+          },
+          "username" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "email", "password", "username" ]
+      },
+      "ReorderExercisesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseOrderItem"
+            }
+          }
+        }
+      },
+      "ReorderStretchItemsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ItemOrder"
+            }
+          }
+        }
+      },
+      "ReplaceExerciseLogRequest" : {
+        "type" : "object",
+        "properties" : {
+          "catalogExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "equipment" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "libraryExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MuscleTargetDto"
+            }
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "plannedWeight" : {
+            "type" : "number"
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repsMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "sets" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "RestartMesocycleRequest" : {
+        "type" : "object",
+        "properties" : {
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }
+      },
+      "SetLogRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "rpe" : {
+            "type" : "number",
+            "maximum" : 10,
+            "minimum" : 1
+          },
+          "warmup" : {
+            "type" : "boolean"
+          },
+          "weight" : {
+            "type" : "number",
+            "maximum" : 999.99,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "reps" ]
+      },
+      "SetLogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rpe" : {
+            "type" : "number"
+          },
+          "warmup" : {
+            "type" : "boolean"
+          },
+          "weight" : {
+            "type" : "number"
+          }
+        }
+      },
+      "SplitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "currentBlock" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "mesocycleStartDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "mesocycleWeeks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "workoutCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "StartTrainingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "localDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "workoutId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "workoutId" ]
+      },
+      "StatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "averageVolume" : {
+            "$ref" : "#/components/schemas/RangeValues"
+          },
+          "durationSeconds" : {
+            "$ref" : "#/components/schemas/RangeValues"
+          },
+          "lastSession" : {
+            "$ref" : "#/components/schemas/LastSession"
+          },
+          "mostActiveDay" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "mostActiveDaySessions" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sessions" : {
+            "$ref" : "#/components/schemas/RangeValues"
+          },
+          "streak" : {
+            "$ref" : "#/components/schemas/Streak"
+          },
+          "volume" : {
+            "$ref" : "#/components/schemas/RangeValues"
+          }
+        }
+      },
+      "Streak" : {
+        "type" : "object",
+        "properties" : {
+          "current" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "last7Days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Day"
+            }
+          },
+          "longest" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "StretchItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 3600,
+            "minimum" : 1
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "hold", "reps" ],
+            "pattern" : "hold|reps"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "perSide" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "StretchItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "hold", "reps" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "perSide" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "StretchReminderResponse" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          },
+          "doneButton" : {
+            "type" : "boolean"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "time" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string"
+          },
+          "topicUrl" : {
+            "type" : "string"
+          }
+        }
+      },
+      "StretchRoutineResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StretchItemResponse"
+            }
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TrainingLogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "completedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deload" : {
+            "type" : "boolean"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "energy" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "exercises" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExerciseLogResponse"
+            }
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "isCompleted" : {
+            "type" : "boolean"
+          },
+          "lastActivityAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sleep" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "splitId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "splitName" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "workoutId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "workoutName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UpdateAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "username" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 3
+          }
+        },
+        "required" : [ "currentPassword", "email", "username" ]
+      },
+      "UpdateExerciseLogRequest" : {
+        "type" : "object",
+        "properties" : {
+          "completed" : {
+            "type" : "boolean"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "repsCompleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SetLogRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          },
+          "setsCompleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weightUsed" : {
+            "type" : "number"
+          }
+        }
+      },
+      "UpdateExerciseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "libraryExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 1
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "plannedWeight" : {
+            "type" : "number"
+          },
+          "repUnit" : {
+            "type" : "string",
+            "enum" : [ "reps", "seconds" ],
+            "pattern" : "reps|seconds"
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "repsMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "sets" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "videoId" : {
+            "type" : "string"
+          },
+          "videoUrl" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UpdateLibraryExerciseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "catalogExerciseId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "equipment" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "muscles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MuscleTargetDto"
+            }
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 1
+          },
+          "repUnit" : {
+            "type" : "string",
+            "enum" : [ "reps", "seconds" ],
+            "pattern" : "reps|seconds"
+          },
+          "videoId" : {
+            "type" : "string"
+          },
+          "videoUrl" : {
+            "type" : "string"
+          },
+          "weightIncrement" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdateSplitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "currentBlock" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mesocycleStartDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "mesocycleWeeks" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 2
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "UpdateStretchReminderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "time" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "([01]\\d|2[0-3]):[0-5]\\d"
+          },
+          "timeZone" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "enabled", "time", "timeZone" ]
+      },
+      "UpdateStretchRoutineRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "UpdateTrainingReviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "energy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          },
+          "sleep" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          }
+        }
+      },
+      "UpdateWorkoutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 2
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "WorkoutResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "exerciseCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "orderIndex" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "splitId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "bearerFormat" : "JWT",
+        "description" : "Access token from /api/auth/login, /register or /refresh",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  }
+}

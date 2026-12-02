@@ -1,5 +1,7 @@
 package de.mornhinweg.trainingbackend.dto.exercise;
 
+import jakarta.validation.constraints.Pattern;
+import io.swagger.v3.oas.annotations.media.Schema;
 import de.mornhinweg.trainingbackend.dto.library.MuscleTargetDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
@@ -22,7 +24,7 @@ public class CreateExerciseRequest {
   private Integer reps;
   // The top of the rep range; null or 0 (or the same as reps) for a fixed rep count
   @Min(0) private Integer repsMax;
-  private String repUnit;
+  @Schema(allowableValues = {"reps", "seconds"}) @Pattern(regexp = "reps|seconds") private String repUnit;
   // Catalog vocabulary (barbell, dumbbell, ...); null leaves it unchanged, an empty string clears it
   @Size(max = 30) private String equipment;
   private BigDecimal plannedWeight;
